@@ -5,6 +5,14 @@ namespace EByahe.Tests;
 public sealed class CodeDecodeSchemaTests
 {
   [Fact]
+  public void ModelMatchesStoredMigrationSnapshotWithoutConnectingToSqlServer()
+  {
+    using var db = new EByaheDbContext(new DbContextOptionsBuilder<EByaheDbContext>()
+      .UseSqlServer("Server=.;Database=ModelOnly;Integrated Security=True;TrustServerCertificate=True").Options);
+    Assert.False(db.Database.HasPendingModelChanges());
+  }
+
+  [Fact]
   public void ModelUsesCodesForSetupReferencesAndRefUsersForAuditActors()
   {
     using var db = new EByaheDbContext(new DbContextOptionsBuilder<EByaheDbContext>().UseSqlServer("Server=.;Database=ModelOnly;Integrated Security=True;TrustServerCertificate=True").Options);

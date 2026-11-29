@@ -24,7 +24,7 @@ public sealed class LocationConfiguration : IEntityTypeConfiguration<Location>
     b.ToTable("Locations", table => table.HasCheckConstraint("CK_Locations_Geography", """
       ([CodeDecodeRegion] IS NULL AND [CodeDecodeProvince] IS NULL AND [CodeDecodeMunicipality] IS NULL AND [CodeDecodeBarangay] IS NULL)
       OR ([CountryCode] = 'PH' AND [CodeDecodeRegion] IS NOT NULL AND [CodeDecodeProvince] IS NOT NULL AND [CodeDecodeMunicipality] IS NOT NULL AND [CodeDecodeBarangay] IS NOT NULL)
-      """));
+      """.ReplaceLineEndings("\n")));
     b.HasKey(x => x.Id); b.Property(x => x.Id).ValueGeneratedNever();
     b.Property(x => x.Code).HasMaxLength(64).IsRequired(); b.HasIndex(x => x.Code).IsUnique();
     b.Property(x => x.Name).HasMaxLength(100).IsRequired();

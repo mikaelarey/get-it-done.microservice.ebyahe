@@ -13,7 +13,7 @@ public sealed class PartnerApplicationConfiguration : IEntityTypeConfiguration<P
       table.HasCheckConstraint("CK_PartnerApplications_Geography", """
         ([CodeDecodeRegion] IS NULL AND [CodeDecodeProvince] IS NULL AND [CodeDecodeMunicipality] IS NULL AND [CodeDecodeBarangay] IS NULL)
         OR ([CodeDecodeRegion] IS NOT NULL AND [CodeDecodeProvince] IS NOT NULL AND [CodeDecodeMunicipality] IS NOT NULL AND [CodeDecodeBarangay] IS NOT NULL)
-        """);
+        """.ReplaceLineEndings("\n"));
       table.HasCheckConstraint("CK_PartnerApplications_Status", "[CodeDecodePartnerApplicationStatus] IN (1, 2, 3, 4)");
     });
     builder.HasKey(row => row.Id);

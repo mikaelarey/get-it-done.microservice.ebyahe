@@ -1,3 +1,4 @@
+using GetItDone.Gateway;
 using EByahe.Infrastructure;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Net;
@@ -39,7 +40,10 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
   if (origins.Length > 0) policy.WithOrigins(origins).AllowAnyHeader().WithMethods("GET", "POST", "PUT", "DELETE").AllowCredentials();
 }));
 
+builder.Services.AddGatewayOpenApi(builder.Environment, "ebyahe");
+
 var app = builder.Build();
+app.UseApiGatewayAccess(app.Environment, app.Configuration, "ebyahe");
 
 if (builder.Configuration.GetValue<bool>("MigratePartnerFilesOnly"))
 {
@@ -78,6 +82,8 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<RecordsHub>("/api/live", options => options.CloseOnAuthenticationExpiration = true);
+
+if (app.Environment.IsEnvironment("UAT")) app.MapOpenApi().AllowAnonymous();
 
 app.Run();
 

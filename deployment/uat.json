@@ -10,5 +10,7 @@
   "assembly": "EByahe.Application.dll",
   "port": 5103,
   "probePath": "/api/partner/terminals",
-  "probeStatus": 401
+  "probeStatus": 401,
+  "gatewayHostName": "api-uat.getitdone.com.ph",
+  "gatewayPathPrefix": "/ebyahe"
 }

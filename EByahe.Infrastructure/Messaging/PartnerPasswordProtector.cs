@@ -15,7 +15,8 @@ public sealed class PartnerPasswordProtector(IConfiguration configuration) : IPa
   {
     const string upper = "ABCDEFGHJKLMNPQRSTUVWXYZ", lower = "abcdefghjkmnpqrstuvwxyz", digits = "23456789", special = "!@#$%-_";
     var alphabet = upper + lower + digits + special;
-    var value = new char[10]; value[0] = upper[RandomNumberGenerator.GetInt32(upper.Length)];
+    // Hosted realms require at least 12 characters; leave margin for that policy.
+    var value = new char[16]; value[0] = upper[RandomNumberGenerator.GetInt32(upper.Length)];
     value[1] = lower[RandomNumberGenerator.GetInt32(lower.Length)]; value[2] = digits[RandomNumberGenerator.GetInt32(digits.Length)];
     value[3] = special[RandomNumberGenerator.GetInt32(special.Length)];
     for (var i = 4; i < value.Length; i++) value[i] = alphabet[RandomNumberGenerator.GetInt32(alphabet.Length)];

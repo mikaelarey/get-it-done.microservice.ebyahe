@@ -64,7 +64,7 @@ public sealed partial class SqlServerDatabaseTests
     await using var db = CreateDatabase(); var request = await db.PartnerMemberRequests.SingleAsync();
     Assert.Equal("Pending", request.Status); Assert.Single(await db.PartnerUsers.ToArrayAsync());
     var temporary = await db.TemporaryPasswords.SingleAsync(); var password = MemberPasswords().Unprotect(id, temporary.ProtectedPassword);
-    Assert.Equal(10, password.Length); Assert.Contains(password, char.IsUpper); Assert.Contains(password, char.IsLower); Assert.Contains(password, char.IsDigit);
+    Assert.Equal(16, password.Length); Assert.Contains(password, char.IsUpper); Assert.Contains(password, char.IsLower); Assert.Contains(password, char.IsDigit);
     var outgoing = await db.OutboxMessages.SingleAsync(x => x.EventType == "partner.member.requested");
     Assert.DoesNotContain(password, outgoing.Payload); Assert.Contains("bus-operator", outgoing.Payload);
     Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/partner/users/requests/{id}/temporary-password")).StatusCode);

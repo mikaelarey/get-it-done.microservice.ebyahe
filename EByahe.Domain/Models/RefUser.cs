@@ -9,6 +9,7 @@ public sealed class RefUser
   public const string ManualProvider = "Get It Done";
   public const int RoleMaxLength = 32;
   public const string AdministratorRole = "Administrator";
+  public const string PartnerRole = "Partner";
   public const string NormalRole = "Normal";
 
   public Guid Id { get; set; } = Guid.NewGuid();
@@ -17,9 +18,10 @@ public sealed class RefUser
   public string LastName { get; set; } = string.Empty;
   public string Email { get; set; } = string.Empty;
   public string Provider { get; set; } = ManualProvider;
-  public int CodeDecodeRole { get; set; } = 1;
+  public int CodeDecodeUserRole { get; set; } = 1;
+  public EByahe.Domain.Models.CodeDecodeUserRole? UserRole { get; set; }
   [System.ComponentModel.DataAnnotations.Schema.NotMapped]
-  public string Role { get => CodeDecodeValues.Decode("Roles", CodeDecodeRole); set => CodeDecodeRole = CodeDecodeValues.Code("Roles", value); }
+  public string Role { get => EByahe.Domain.Models.CodeDecodeValues.Decode("UserRoles", CodeDecodeUserRole); set => CodeDecodeUserRole = EByahe.Domain.Models.CodeDecodeValues.Code("UserRoles", value); }
   public DateTimeOffset CreatedAtUtc { get; set; }
   public ICollection<PartnerUser> PartnerMemberships { get; set; } = new List<PartnerUser>();
 }

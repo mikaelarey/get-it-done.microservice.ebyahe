@@ -1,5 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using EByahe.Infrastructure.Persistence;
 namespace EByahe.Tests;
 public sealed class CodeDecodeSchemaTests
@@ -18,6 +20,11 @@ public sealed class CodeDecodeSchemaTests
     using var db = new EByaheDbContext(new DbContextOptionsBuilder<EByaheDbContext>().UseSqlServer("Server=.;Database=ModelOnly;Integrated Security=True;TrustServerCertificate=True").Options);
     var subject = db.Model.GetEntityTypes().Single(x => x.GetTableName() == "RefUsers").FindProperty("ExternalUserId")!;
     Assert.False(subject.GetKeyValueComparer().Equals("OwnerCase", "ownercase"));
+    var designModel = db.GetService<IDesignTimeModel>().Model;
+    var roles = designModel.GetEntityTypes().Single(x => x.GetTableName() == "CodeDecodeUserRoles");
+    Assert.Equal(new[] { "1:Normal", "2:Administrator", "3:Partner" }, roles.GetSeedData()
+      .OrderBy(x => (int)x["Code"]!).Select(x => $"{x["Code"]}:{x["Decode"]}").ToArray());
+    Assert.All(roles.GetSeedData(), row => Assert.Equal("System", row["CreatedBy"]));
     foreach (var entity in db.Model.GetEntityTypes())
     {
       if (entity.GetTableName()!.StartsWith("CodeDecode")) {
@@ -29,7 +36,7 @@ public sealed class CodeDecodeSchemaTests
       foreach (var property in entity.GetProperties().Where(x => x.Name.StartsWith("CodeDecode")))
         Assert.Contains(entity.GetForeignKeys(), fk => fk.Properties.Zip(fk.PrincipalKey.Properties)
           .Any(pair => pair.First == property && pair.Second.Name == "Code"));
-      foreach (var property in entity.GetProperties().Where(x => x.Name is "CreatedBy" or "UpdatedBy" or "ChangedBy" or "ChangedById"))
+      foreach (var property in entity.GetProperties().Where(x => (x.Name is "CreatedBy" or "UpdatedBy" or "ChangedBy" or "ChangedById") && entity.GetTableName() != "CodeDecodeUserRoles"))
         Assert.Contains(entity.GetForeignKeys(), fk => fk.Properties.Contains(property) && fk.PrincipalEntityType.GetTableName() == "RefUsers");
     }
   }
@@ -63,6 +70,8 @@ public sealed class CodeDecodeSchemaTests
         var extraValue = parentColumn is not null ? ", 1" : table == "CodeDecodeRegions" ? ", N'Schema test region'" : "";
         await db.Database.ExecuteSqlRawAsync($"INSERT INTO [{table}] ([Id], [Decode]{extraColumn}) VALUES (NEWID(), 'Schema test'{extraValue})");
         Assert.True(await db.Database.SqlQueryRaw<int>($"SELECT [Code] AS [Value] FROM [{table}] WHERE [Decode]='Schema test'").SingleAsync() > previous);
+        // This lookup bootstraps RefUsers, so its fixed System actor cannot reference RefUsers.
+        if (table == "CodeDecodeUserRoles") continue;
         var invalid = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlRawAsync($"UPDATE [{table}] SET [CreatedBy]=N'not-a-registered-user' WHERE [Decode]='Schema test'"));
         Assert.Equal(547, invalid.Number);
       }

@@ -101,7 +101,7 @@ public sealed partial class SqlServerDatabaseTests : IAsyncLifetime
     database.ChangeTracker.Clear();
 
     var invalidRole = await Assert.ThrowsAsync<SqlException>(() => database.Database.ExecuteSqlRawAsync(
-      "UPDATE [RefUsers] SET [CodeDecodeRole] = 0 WHERE [ExternalUserId] = N'user-1'"));
+      "UPDATE [RefUsers] SET [CodeDecodeUserRole] = 0 WHERE [ExternalUserId] = N'user-1'"));
     Assert.Equal(547, invalidRole.Number);
   }
 

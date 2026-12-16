@@ -1988,64 +1988,6 @@ namespace EByahe.Infrastructure.Persistence.Migrations
                     b.ToTable("CodeDecodeRegions", (string)null);
                 });
 
-            modelBuilder.Entity("EByahe.Domain.Models.CodeDecodeRole", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("Code")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Code"));
-
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)")
-                        .HasDefaultValue("System")
-                        .UseCollation("Latin1_General_100_BIN2");
-
-                    b.Property<DateTimeOffset>("DateTimeCreated")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetimeoffset")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
-
-                    b.Property<string>("Decode")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(32)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CreatedBy");
-
-                    b.HasIndex("Decode")
-                        .IsUnique();
-
-                    b.ToTable("CodeDecodeRoles", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("b4c11a63-acb7-4d86-8b09-000000000001"),
-                            Code = 1,
-                            CreatedBy = "System",
-                            DateTimeCreated = new DateTimeOffset(new DateTime(2026, 11, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Decode = "Normal"
-                        },
-                        new
-                        {
-                            Id = new Guid("b4c11a63-acb7-4d86-8b09-000000000002"),
-                            Code = 2,
-                            CreatedBy = "System",
-                            DateTimeCreated = new DateTimeOffset(new DateTime(2026, 11, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Decode = "Administrator"
-                        });
-                });
-
             modelBuilder.Entity("EByahe.Domain.Models.CodeDecodeRoomType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2436,6 +2378,69 @@ namespace EByahe.Infrastructure.Persistence.Migrations
                             CreatedBy = "System",
                             DateTimeCreated = new DateTimeOffset(new DateTime(2026, 11, 18, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Decode = "Users"
+                        });
+                });
+
+            modelBuilder.Entity("EByahe.Domain.Models.CodeDecodeUserRole", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Code")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Code"));
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasDefaultValue("System");
+
+                    b.Property<DateTimeOffset>("DateTimeCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Decode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Decode")
+                        .IsUnique();
+
+                    b.ToTable("CodeDecodeUserRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("97e75b32-691d-4611-a01a-000000000001"),
+                            Code = 1,
+                            CreatedBy = "System",
+                            DateTimeCreated = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Decode = "Normal"
+                        },
+                        new
+                        {
+                            Id = new Guid("97e75b32-691d-4611-a01a-000000000002"),
+                            Code = 2,
+                            CreatedBy = "System",
+                            DateTimeCreated = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Decode = "Administrator"
+                        },
+                        new
+                        {
+                            Id = new Guid("97e75b32-691d-4611-a01a-000000000003"),
+                            Code = 3,
+                            CreatedBy = "System",
+                            DateTimeCreated = new DateTimeOffset(new DateTime(2026, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Decode = "Partner"
                         });
                 });
 
@@ -3530,7 +3535,7 @@ namespace EByahe.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("CodeDecodeRole")
+                    b.Property<int>("CodeDecodeUserRole")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasDefaultValue(1);
@@ -3570,7 +3575,7 @@ namespace EByahe.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("PK_RefUsers");
 
-                    b.HasIndex("CodeDecodeRole");
+                    b.HasIndex("CodeDecodeUserRole");
 
                     b.HasIndex("Email")
                         .IsUnique()
@@ -3586,7 +3591,7 @@ namespace EByahe.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("00000000-0000-4000-8000-000000000001"),
-                            CodeDecodeRole = 1,
+                            CodeDecodeUserRole = 1,
                             CreatedAtUtc = new DateTimeOffset(new DateTime(2026, 11, 17, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Email = "system@internal.getitdone.invalid",
                             ExternalUserId = "System",
@@ -4485,16 +4490,6 @@ namespace EByahe.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("EByahe.Domain.Models.CodeDecodeRole", b =>
-                {
-                    b.HasOne("EByahe.Domain.Models.RefUser", null)
-                        .WithMany()
-                        .HasForeignKey("CreatedBy")
-                        .HasPrincipalKey("ExternalUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("EByahe.Domain.Models.CodeDecodeRoomType", b =>
                 {
                     b.HasOne("EByahe.Domain.Models.RefUser", null)
@@ -5003,12 +4998,14 @@ namespace EByahe.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("EByahe.Domain.Models.RefUser", b =>
                 {
-                    b.HasOne("EByahe.Domain.Models.CodeDecodeRole", null)
+                    b.HasOne("EByahe.Domain.Models.CodeDecodeUserRole", "UserRole")
                         .WithMany()
-                        .HasForeignKey("CodeDecodeRole")
+                        .HasForeignKey("CodeDecodeUserRole")
                         .HasPrincipalKey("Code")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("UserRole");
                 });
 
             modelBuilder.Entity("EByahe.Domain.Models.Room", b =>

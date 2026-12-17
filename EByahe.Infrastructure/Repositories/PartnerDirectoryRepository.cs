@@ -8,6 +8,17 @@ namespace EByahe.Infrastructure.Repositories;
 
 public sealed class PartnerDirectoryRepository(EByaheDbContext database) : IPartnerDirectoryRepository
 {
+  public Task<PartnerCompanyOption[]> CompaniesAsync(CancellationToken cancellationToken) =>
+    database.Partners.AsNoTracking().OrderBy(x => x.DisplayName).ThenBy(x => x.Id)
+      .Select(x => new PartnerCompanyOption(x.Id, x.DisplayName)).ToArrayAsync(cancellationToken);
+
+  public Task<string[]> CompanyAccountIdsAsync(Guid id, CancellationToken cancellationToken) =>
+    database.Partners.AsNoTracking().Where(x => x.Id == id && x.OwnerUserId != null && x.OwnerUserId != "")
+      .Select(x => x.OwnerUserId!)
+      .Union(database.PartnerUsers.AsNoTracking().Where(x => x.PartnerId == id && x.IsActive)
+        .Select(x => x.RefUser.ExternalUserId))
+      .ToArrayAsync(cancellationToken);
+
   public async Task<PartnerRecordsPage<PartnerBusRecord>?> BusesAsync(Guid id, int page, int pageSize, CancellationToken cancellationToken)
   {
     ValidatePaging(page, pageSize);

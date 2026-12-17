@@ -1,5 +1,8 @@
 # EByahe microservice
 
+The Account Partners directory uses the read-only [company filter endpoints](docs/account-company-filter.md)
+for database company names and owner/active-member account subjects.
+
 Consumes Account registration events into local user references, using the
 Account microservice's .NET 9, EF Core 9, and SQL Server structure.
 

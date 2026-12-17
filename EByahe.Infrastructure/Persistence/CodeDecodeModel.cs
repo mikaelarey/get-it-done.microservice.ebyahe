@@ -6,6 +6,7 @@ internal static class CodeDecodeModel
 {
   public static void Configure(ModelBuilder builder)
   {
+    UserRoleSeeder.Configure(builder);
     builder.Entity<EByahe.Domain.Models.RefUser>().HasData(new RefUser { Id = Guid.Parse("00000000-0000-4000-8000-000000000001"), ExternalUserId = "System", FirstName = "System", LastName = "", Email = "system@internal.getitdone.invalid", Provider = "System", Role = "Normal", CreatedAtUtc = DateTimeOffset.Parse("2026-11-17T00:00:00+00:00") });
 
     {
@@ -146,19 +147,7 @@ internal static class CodeDecodeModel
         new CodeDecodeSettlementFrequency { Id = Guid.Parse("b4c11a62-acb7-4d86-8b09-000000000001"), Code = 1, Decode = "Daily", CreatedBy = "System", DateTimeCreated = DateTimeOffset.Parse("2026-11-19T00:00:00+00:00") },
         new CodeDecodeSettlementFrequency { Id = Guid.Parse("b4c11a62-acb7-4d86-8b09-000000000002"), Code = 2, Decode = "Weekly", CreatedBy = "System", DateTimeCreated = DateTimeOffset.Parse("2026-11-19T00:00:00+00:00") });
     }
-    {
-      var setup = builder.Entity<CodeDecodeRole>();
-      setup.ToTable("CodeDecodeRoles"); setup.HasKey(x => x.Id);
-      setup.Property(x => x.Id).ValueGeneratedNever();
-      setup.Property(x => x.Code).UseIdentityColumn(1, 1); setup.HasAlternateKey(x => x.Code);
-      setup.Property(x => x.Decode).HasMaxLength(32).IsUnicode(false).IsRequired(); setup.HasIndex(x => x.Decode).IsUnique();
-      setup.Property(x => x.CreatedBy).HasMaxLength(255).UseCollation("Latin1_General_100_BIN2").HasDefaultValue("System").IsRequired();
-      setup.Property(x => x.DateTimeCreated).HasDefaultValueSql("SYSUTCDATETIME()");
-      setup.HasOne<RefUser>().WithMany().HasForeignKey(x => x.CreatedBy).HasPrincipalKey(x => x.ExternalUserId).OnDelete(DeleteBehavior.Restrict);
-      setup.HasData(
-        new CodeDecodeRole { Id = Guid.Parse("b4c11a63-acb7-4d86-8b09-000000000001"), Code = 1, Decode = "Normal", CreatedBy = "System", DateTimeCreated = DateTimeOffset.Parse("2026-11-19T00:00:00+00:00") },
-        new CodeDecodeRole { Id = Guid.Parse("b4c11a63-acb7-4d86-8b09-000000000002"), Code = 2, Decode = "Administrator", CreatedBy = "System", DateTimeCreated = DateTimeOffset.Parse("2026-11-19T00:00:00+00:00") });
-    }
+
     {
       var setup = builder.Entity<CodeDecodeBank>();
       setup.ToTable("CodeDecodeBanks"); setup.HasKey(x => x.Id);
@@ -209,7 +198,6 @@ internal static class CodeDecodeModel
     builder.Entity<PartnerApplication>().HasOne<CodeDecodeEntityType>().WithMany().HasForeignKey(x => x.CodeDecodeEntityType).HasPrincipalKey(x => x.Code).OnDelete(DeleteBehavior.Restrict);
     builder.Entity<PartnerApplication>().HasOne<CodeDecodeSettlementFrequency>().WithMany().HasForeignKey(x => x.CodeDecodeSettlementFrequency).HasPrincipalKey(x => x.Code).OnDelete(DeleteBehavior.Restrict);
     builder.Entity<PartnerApplication>().HasOne(x => x.Bank).WithMany().HasForeignKey(x => x.CodeDecodeBank).HasPrincipalKey(x => x.Code).OnDelete(DeleteBehavior.Restrict);
-    builder.Entity<RefUser>().HasOne<CodeDecodeRole>().WithMany().HasForeignKey(x => x.CodeDecodeRole).HasPrincipalKey(x => x.Code).OnDelete(DeleteBehavior.Restrict);
     {
       var setup = builder.Entity<CodeDecodeEventType>();
       setup.ToTable("CodeDecodeEventTypes"); setup.HasKey(x => x.Id);
@@ -386,7 +374,7 @@ internal static class CodeDecodeModel
     builder.Entity<PartnerMemberRequest>().Ignore(x => x.Status);
     builder.Entity<PartnerMemberRequest>().HasOne<CodeDecodePartnerMemberRequestStatus>().WithMany().HasForeignKey(x => x.CodeDecodePartnerMemberRequestStatus).HasPrincipalKey(x => x.Code).OnDelete(DeleteBehavior.Restrict);
     // Every audit actor must resolve to a durable local user identity.
-    foreach (var entity in builder.Model.GetEntityTypes().ToArray())
+    foreach (var entity in builder.Model.GetEntityTypes().Where(x => x.ClrType != typeof(CodeDecodeUserRole)).ToArray())
       foreach (var actor in new[] { "CreatedBy", "UpdatedBy", "ChangedBy", "ChangedById" })
         if (entity.FindProperty(actor) is { ClrType: var propertyType } property && propertyType == typeof(string)
           && !entity.GetForeignKeys().Any(f => f.Properties.Contains(property)))

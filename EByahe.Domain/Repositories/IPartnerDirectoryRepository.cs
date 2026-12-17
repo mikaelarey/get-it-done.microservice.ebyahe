@@ -4,6 +4,8 @@ namespace EByahe.Domain.Repositories;
 
 public interface IPartnerDirectoryRepository
 {
+  Task<PartnerCompanyOption[]> CompaniesAsync(CancellationToken cancellationToken);
+  Task<string[]> CompanyAccountIdsAsync(Guid id, CancellationToken cancellationToken);
   Task<PartnerDirectoryDetails?> GetAsync(Guid id, CancellationToken cancellationToken);
   Task<PartnerRecordsPage<PartnerBusRecord>?> BusesAsync(Guid id, int page, int pageSize, CancellationToken cancellationToken);
   Task<PartnerRecordsPage<PartnerTerminalRecord>?> TerminalsAsync(Guid id, int page, int pageSize, CancellationToken cancellationToken);

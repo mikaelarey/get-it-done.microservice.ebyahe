@@ -90,15 +90,6 @@ public sealed class CodeDecodeSettlementFrequency
   public DateTimeOffset DateTimeCreated { get; set; } = DateTimeOffset.UtcNow;
 }
 
-public sealed class CodeDecodeRole
-{
-  public Guid Id { get; set; } = Guid.NewGuid();
-  public int Code { get; set; }
-  public string Decode { get; set; } = "";
-  public string CreatedBy { get; set; } = "System";
-  public DateTimeOffset DateTimeCreated { get; set; } = DateTimeOffset.UtcNow;
-}
-
 public sealed class CodeDecodeBank
 {
   public Guid Id { get; set; } = Guid.NewGuid();
@@ -187,7 +178,7 @@ public static class CodeDecodeValues
     // API/event identifiers stay stable while the setup Decode contains the display label.
     ["EntityTypes"] = ["sole-proprietorship", "partnership", "corporation"],
     ["SettlementFrequencies"] = ["daily", "weekly"],
-    ["Roles"] = ["Normal", "Administrator"],
+    ["UserRoles"] = ["Normal", "Administrator", "Partner"],
     ["EventTypes"] = ["partner-application.submitted", "partner-application.under-review", "partner-application.approved", "partner-application.declined", "partner.approved", "partner.created", "partner.updated", "partner.member.requested", "partner-user.updated", "booking.created", "bus.created", "bus.updated", "buses.imported", "terminal.created", "terminal.updated", "terminals.imported", "scheduled-trip.created", "scheduled-trip.updated", "scheduled-trips.imported", "users.imported"],
     ["DocumentTypes"] = ["registration", "bir", "permit", "accreditation", "bankAccountProof"],
     ["BusinessCategories"] = ["bus-operator", "hotel"],

@@ -21,7 +21,6 @@ public sealed class RefUserConfiguration : IEntityTypeConfiguration<RefUser>
     builder.HasIndex(user => user.Email).IsUnique().HasDatabaseName("UX_RefUsers_Email");
     builder.Property(user => user.Provider).HasMaxLength(RefUser.ProviderMaxLength)
       .HasDefaultValue(RefUser.ManualProvider).IsRequired();
-    builder.Property(user => user.CodeDecodeRole).HasDefaultValue(1);
     builder.Property(user => user.CreatedAtUtc).IsRequired();
   }
 }

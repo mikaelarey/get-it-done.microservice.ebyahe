@@ -31,6 +31,23 @@ public sealed partial class SqlServerDatabaseTests
   }
 
   [SqlServerFact]
+  public async Task PartnerRoleUpdatesProjectWithoutOverwritingProfileOrRegressingOnRegistrationReplay()
+  {
+    using var consumer = new TestConsumer();
+    var registered = Registration();
+    await ProcessAsync(consumer, registered);
+    var body = System.Text.Json.Nodes.JsonNode.Parse(registered.Payload!)!;
+    body["eventId"] = Guid.NewGuid(); body["eventType"] = "user.updated";
+    body["user"]!["role"] = "Partner"; body["user"]!["firstName"] = "Stale profile";
+    await ProcessAsync(consumer, registered with { Offset = 1, Payload = body.ToJsonString() });
+    await ProcessAsync(consumer, registered with { Offset = 2 });
+    await using var db = CreateDatabase();
+    var user = await db.RefUsers.Include(x => x.UserRole).SingleAsync(x => x.ExternalUserId == "account-user");
+    Assert.Equal(3, user.CodeDecodeUserRole); Assert.Equal("Partner", user.UserRole!.Decode);
+    Assert.Equal("Maria", user.FirstName); Assert.Equal(3, consumer.Commits);
+  }
+
+  [SqlServerFact]
   public async Task SavesReceiptAndUserBeforeCommittingKafkaOffset()
   {
     var record = Registration();

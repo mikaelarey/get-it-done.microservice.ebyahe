@@ -27,7 +27,7 @@ internal sealed class CodeDecodeQueryInterceptor : IQueryExpressionInterceptor
       [(typeof(Outgoing), "Status")] = ("CodeDecodeOutgoingStatus", "OutgoingStatuses"),
       [(typeof(PartnerApplication), "EntityType")] = ("CodeDecodeEntityType", "EntityTypes"),
       [(typeof(PartnerApplication), "SettlementFrequency")] = ("CodeDecodeSettlementFrequency", "SettlementFrequencies"),
-      [(typeof(RefUser), "Role")] = ("CodeDecodeRole", "Roles"),
+      [(typeof(RefUser), "Role")] = ("CodeDecodeUserRole", "UserRoles"),
       [(typeof(OutboxMessage), "EventType")] = ("CodeDecodeEventType", "EventTypes"),
       [(typeof(Outgoing), "EventType")] = ("CodeDecodeEventType", "EventTypes"),
       [(typeof(PartnerApplicationDocument), "DocumentType")] = ("CodeDecodeDocumentType", "DocumentTypes"),

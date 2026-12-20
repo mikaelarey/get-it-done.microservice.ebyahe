@@ -68,6 +68,12 @@ public sealed class IncomingRepository(EByaheDbContext database) : IIncomingRepo
       $"SELECT * FROM [RefUsers] WITH (UPDLOCK, HOLDLOCK) WHERE [ExternalUserId] = {user.ExternalUserId}")
       .SingleOrDefaultAsync(cancellationToken);
     if (existing is null) database.RefUsers.Add(user);
+    else
+    {
+      using var envelope = System.Text.Json.JsonDocument.Parse(receipt.Payload!);
+      if (envelope.RootElement.GetProperty("eventType").GetString() == "user.updated")
+        existing.CodeDecodeUserRole = user.CodeDecodeUserRole;
+    }
     receipt.MessageId = messageId;
     receipt.Status = "Processed";
     receipt.Error = null;

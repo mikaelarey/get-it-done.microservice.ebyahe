@@ -169,7 +169,7 @@ public sealed class PartnerMemberRepository(EByaheDbContext db, IOptions<KafkaOp
       || user.Id.Any(char.IsControl) || string.IsNullOrWhiteSpace(user.FirstName) || user.FirstName.Length > 255
       || string.IsNullOrWhiteSpace(user.LastName) || user.LastName.Length > 255 || user.Email?.Length > 254
       || string.IsNullOrWhiteSpace(user.Provider) || user.Provider.Length > 100 || user.CreatedAtUtc == default
-      || user.Role is not (RefUser.NormalRole or RefUser.AdministratorRole)) throw new InvalidDataException();
+      || user.Role is not (RefUser.NormalRole or RefUser.AdministratorRole or RefUser.PartnerRole)) throw new InvalidDataException();
     db.ChangeTracker.Clear();
     await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
     await db.Partners.FromSqlInterpolated($"SELECT * FROM Partners WITH (UPDLOCK, HOLDLOCK) WHERE Id = {message.PartnerId}")
@@ -193,6 +193,7 @@ public sealed class PartnerMemberRepository(EByaheDbContext db, IOptions<KafkaOp
           Email = user.Email!, Provider = user.Provider, Role = user.Role, CreatedAtUtc = user.CreatedAtUtc };
         db.RefUsers.Add(reference);
       }
+      reference.Role = user.Role;
       var membership = await db.PartnerUsers.SingleOrDefaultAsync(x => x.PartnerId == request.PartnerId && x.RefUserId == reference.Id, cancellationToken);
       if (membership is null) db.PartnerUsers.Add(new PartnerUser { PartnerId = request.PartnerId, RefUserId = reference.Id });
       else membership.IsActive = true;

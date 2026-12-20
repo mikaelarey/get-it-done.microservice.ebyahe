@@ -9,6 +9,7 @@ public sealed partial class EByaheDbContext(DbContextOptions<EByaheDbContext> op
   : DbContext(options), IUnitOfWork
 {
   public DbSet<RefUser> RefUsers => Set<RefUser>();
+  public DbSet<EByahe.Domain.Models.CodeDecodeUserRole> CodeDecodeUserRoles => Set<EByahe.Domain.Models.CodeDecodeUserRole>();
   public DbSet<UserUploadBatch> UserUploadBatches => Set<UserUploadBatch>();
   public DbSet<UploadMemberRequest> UploadMemberRequests => Set<UploadMemberRequest>();
   public DbSet<Upload> Uploads => Set<Upload>();
@@ -50,7 +51,6 @@ public sealed partial class EByaheDbContext(DbContextOptions<EByaheDbContext> op
   public DbSet<CodeDecodeTopic> CodeDecodeTopics => Set<CodeDecodeTopic>();
   public DbSet<CodeDecodeEntityType> CodeDecodeEntityTypes => Set<CodeDecodeEntityType>();
   public DbSet<CodeDecodeSettlementFrequency> CodeDecodeSettlementFrequencies => Set<CodeDecodeSettlementFrequency>();
-  public DbSet<CodeDecodeRole> CodeDecodeRoles => Set<CodeDecodeRole>();
   public DbSet<CodeDecodeBank> CodeDecodeBanks => Set<CodeDecodeBank>();
   public DbSet<CodeDecodeEventType> CodeDecodeEventTypes => Set<CodeDecodeEventType>();
   public DbSet<CodeDecodeDocumentType> CodeDecodeDocumentTypes => Set<CodeDecodeDocumentType>();

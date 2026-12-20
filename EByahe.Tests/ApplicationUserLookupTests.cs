@@ -28,13 +28,13 @@ public sealed partial class SqlServerDatabaseTests
     var saved = await db.PartnerApplications.SingleAsync(x => x.EntityType == "partnership" && x.BankName == "Legacy bank" && x.SettlementFrequency == "weekly");
     Assert.Equal("Legacy bank", saved.BankName); Assert.NotNull(saved.CodeDecodeBank);
     Assert.Equal("Administrator", (await db.RefUsers.SingleAsync(x => x.Role == "Administrator")).Role);
-    Assert.Equal(1, (await db.RefUsers.SingleAsync(x => x.ExternalUserId == "System")).CodeDecodeRole);
+    Assert.Equal(1, (await db.RefUsers.SingleAsync(x => x.ExternalUserId == "System")).CodeDecodeUserRole);
     var originalLogs = await db.PartnerApplicationHistories.CountAsync();
     saved.BankName = "Maya Bank"; db.SaveChanges();
     Assert.Equal("Maya Bank", saved.BankName); Assert.Equal(originalLogs + 1, await db.PartnerApplicationHistories.CountAsync());
     db.ChangeTracker.Clear(); Assert.Equal("Maya Bank", (await db.PartnerApplications.SingleAsync()).BankName);
     var unknown = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlRawAsync("UPDATE [PartnerApplications] SET [CodeDecodeBank]=999999")); Assert.Equal(547, unknown.Number);
-    var unknownRole = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlRawAsync("UPDATE [RefUsers] SET [CodeDecodeRole]=999999")); Assert.Equal(547, unknownRole.Number);
+    var unknownRole = await Assert.ThrowsAsync<SqlException>(() => db.Database.ExecuteSqlRawAsync("UPDATE [RefUsers] SET [CodeDecodeUserRole]=999999")); Assert.Equal(547, unknownRole.Number);
   }
 
   [SqlServerFact]

@@ -102,14 +102,14 @@ public sealed class IncomingEventProcessor(IIncomingRepository incoming, IEventS
   {
     if (string.IsNullOrWhiteSpace(record.Payload)) throw new InvalidDataException("Missing event payload.");
     var message = JsonSerializer.Deserialize<UserRegisteredEvent>(record.Payload, JsonOptions);
-    if (message is null || message.EventId == Guid.Empty || message.EventType != "user.registered"
+    if (message is null || message.EventId == Guid.Empty || message.EventType is not ("user.registered" or "user.updated")
       || message.SchemaVersion != 1 || message.OccurredAtUtc == default || message.User is null)
       throw new InvalidDataException("Unsupported event envelope.");
     var user = message.User;
     if (!Valid(user.Id, RefUser.ExternalUserIdMaxLength) || !Valid(user.FirstName, RefUser.NameMaxLength)
       || !Valid(user.LastName, RefUser.NameMaxLength) || !Valid(user.Email, RefUser.EmailMaxLength)
       || !MailAddress.TryCreate(user.Email, out _) || !Valid(user.Provider, RefUser.ProviderMaxLength)
-      || user.Role is not (RefUser.AdministratorRole or RefUser.NormalRole)
+      || user.Role is not (RefUser.AdministratorRole or RefUser.NormalRole or RefUser.PartnerRole)
       || !string.Equals(record.Key, user.Id, StringComparison.Ordinal))
       throw new InvalidDataException("Invalid registered user.");
     return message;

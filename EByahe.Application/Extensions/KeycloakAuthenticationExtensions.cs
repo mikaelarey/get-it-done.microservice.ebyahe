@@ -51,6 +51,9 @@ public static class KeycloakAuthenticationExtensions
       };
     });
     services.AddAuthorization(options => {
+      options.AddPolicy(EByahe.Application.Authorization.AccountDirectoryAuthorization.Policy,
+        policy => policy.RequireAuthenticatedUser().RequireAssertion(context =>
+          EByahe.Application.Authorization.AccountDirectoryAuthorization.HasAccess(context.User)));
         options.AddPolicy(EByahe.Application.Authorization.PartnerPortalAuthorization.ConfirmBookingsPolicy,
           policy => policy.RequireAuthenticatedUser().RequireAssertion(context =>
             EByahe.Application.Authorization.PartnerPortalAuthorization.CanConfirmBookings(context.User)));
